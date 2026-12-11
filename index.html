@@ -1,0 +1,740 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Tornado 250">
+<meta name="theme-color" content="#15181a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+</head><body>
+<title>Checklist Vento Tornado 250</title>
+<style>
+/* Layout: cabecera oscura de taller, pestañas fijas y filas planas separadas por líneas, sin tarjetas. */
+:root{
+  --bg:#f2f3ef; --surface:#ffffff; --ink:#1b1f1c; --ink2:#566058; --line:#d8dcd4;
+  --head:#15181a; --on-head:#f2f3ef; --on-head2:#aab2ab;
+  --accent:#f2c200; --on-accent:#1b1f1c;
+  --ok:#1b7f47; --ok-bg:#e0f2e7;
+  --bad:#c4352a; --bad-bg:#fbe9e6;
+  --na:#5f675f; --na-bg:#eceee9;
+  --warn:#8a5f00; --warn-bg:#fcefc4;
+  --font-d:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  --font-b:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --font-m:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1211; --surface:#171b19; --ink:#eef1ec; --ink2:#a0a9a2; --line:#2a302c;
+    --head:#090b0a; --on-head:#eef1ec; --on-head2:#97a099;
+    --ok:#52c585; --ok-bg:#163021;
+    --bad:#ff7366; --bad-bg:#3b1b18;
+    --na:#9aa39b; --na-bg:#222723;
+    --warn:#f2c200; --warn-bg:#3a3010;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1211; --surface:#171b19; --ink:#eef1ec; --ink2:#a0a9a2; --line:#2a302c;
+  --head:#090b0a; --on-head:#eef1ec; --on-head2:#97a099;
+  --ok:#52c585; --ok-bg:#163021;
+  --bad:#ff7366; --bad-bg:#3b1b18;
+  --na:#9aa39b; --na-bg:#222723;
+  --warn:#f2c200; --warn-bg:#3a3010;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.45 var(--font-b);padding-block:0}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--head);z-index:10}
+.wrap{max-width:860px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+/* Cabecera */
+.mast{background:var(--head);color:var(--on-head);margin-top:calc(-1 * env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 18px);padding-bottom:18px}
+.kicker{margin:0 0 4px;font:500 12px var(--font-m);letter-spacing:.08em;text-transform:uppercase;color:var(--on-head2)}
+h1{margin:0;font:700 clamp(38px,9vw,60px)/.95 var(--font-d);letter-spacing:.01em;text-transform:uppercase;text-wrap:balance}
+.mast-row{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:14px}
+.km{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--on-head2)}
+.km input{width:7.5em;min-height:38px;padding:0 10px;background:transparent;border:1px solid #4a524c;border-radius:6px;color:var(--on-head);font:500 15px var(--font-m)}
+.save{font:500 12px var(--font-m);color:var(--on-head2)}
+.save[data-k="ok"]::before{content:"● ";color:#52c585}
+.save[data-k="warn"]::before{content:"● ";color:var(--accent)}
+.save[data-k="err"]::before{content:"● ";color:#ff7366}
+.prog{display:flex;height:10px;margin-top:16px;background:#2c3230;border-radius:5px;overflow:hidden}
+.prog span{display:block;height:100%}
+.prog .p-ok{background:#52c585}.prog .p-bad{background:#ff7366}.prog .p-na{background:#8a938b}
+.prog-txt{margin:8px 0 0;font-size:13px;color:var(--on-head2);font-variant-numeric:tabular-nums}
+
+/* Pestañas */
+.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--head);border-top:1px solid #2c3230}
+.tabs .wrap{display:flex;gap:4px}
+.tab{flex:1 1 0;min-width:0;min-height:46px;padding:0 6px;background:transparent;border:0;border-bottom:4px solid transparent;color:var(--on-head2);font:700 17px var(--font-d);letter-spacing:.04em;text-transform:uppercase;cursor:pointer}
+.tab[aria-selected="true"]{color:var(--on-head);border-bottom-color:var(--accent)}
+.tab .n{display:inline-block;min-width:1.6em;margin-left:6px;padding:1px 6px;border-radius:10px;background:var(--bad);color:#fff;font:600 12px var(--font-m)}
+
+main{padding-block:16px 48px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chip{min-height:38px;padding:0 14px;border:1px solid var(--line);border-radius:19px;background:var(--surface);font-weight:500;font-size:14px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
+
+/* Secciones y filas */
+.sec{border-top:2px solid var(--ink);margin-top:20px}
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:10px 0;cursor:pointer;list-style:none}
+.sec-h::-webkit-details-marker{display:none}
+.sec-t{font:700 24px/1 var(--font-d);letter-spacing:.03em;text-transform:uppercase}
+.sec-c{font:500 12px var(--font-m);color:var(--ink2);text-align:right;font-variant-numeric:tabular-nums}
+.sec-c b{color:var(--bad);font-weight:600}
+.its{list-style:none;margin:0;padding:0;background:var(--surface);border:1px solid var(--line)}
+.it{padding:12px;border-bottom:1px solid var(--line)}
+.it:last-child{border-bottom:0}
+.it.st-bad{background:var(--bad-bg)}
+.it-main{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between}
+.it-txt{flex:1 1 230px;min-width:0}
+.it-name{font-weight:600}
+.tags{display:inline-flex;flex-wrap:wrap;gap:4px;margin-left:6px;vertical-align:1px}
+.tag{padding:1px 6px;border:1px solid var(--line);border-radius:4px;font:500 11px var(--font-m);color:var(--ink2);white-space:nowrap}
+.tag-g{border-style:dashed}
+.tag-pre{background:var(--warn-bg);border-color:transparent;color:var(--warn)}
+.it-hint{margin-top:2px;font-size:13px;color:var(--ink2)}
+.ck{display:flex;gap:6px;flex:0 0 auto}
+.b{display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:0 11px;border:1px solid var(--line);border-radius:6px;background:var(--surface);font-weight:600;font-size:14px;cursor:pointer}
+.b::before{content:"";display:grid;place-items:center;flex:none;width:18px;height:18px;border:2px solid var(--ink2);border-radius:4px;font-size:12px;line-height:1;color:#fff}
+.b[aria-pressed="true"]::before{content:"✓"}
+.b.bad[aria-pressed="true"]::before{content:"✕"}
+.b.na[aria-pressed="true"]::before{content:"–"}
+.b.ok[aria-pressed="true"]{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+.b.ok[aria-pressed="true"]::before{background:var(--ok);border-color:var(--ok)}
+.b.bad[aria-pressed="true"]{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+.b.bad[aria-pressed="true"]::before{background:var(--bad);border-color:var(--bad)}
+.b.na[aria-pressed="true"]{background:var(--na-bg);border-color:var(--na);color:var(--na)}
+.b.na[aria-pressed="true"]::before{background:var(--na);border-color:var(--na)}
+.it-det{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.f{display:flex;flex-direction:column;gap:4px;min-width:0}
+.f > span{font:500 11px var(--font-m);letter-spacing:.05em;text-transform:uppercase;color:var(--ink2)}
+.f input[type="text"],.f select{width:100%;min-height:40px;padding:0 10px;background:var(--surface);border:1px solid var(--line);border-radius:6px}
+@media (max-width:520px){.it-det{grid-template-columns:minmax(0,1fr)}}
+
+/* Compras */
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border:1px solid var(--line);background:var(--surface);margin-bottom:12px}
+.sum div{padding:10px 12px;border-right:1px solid var(--line)}
+.sum div:last-child{border-right:0}
+.sum small{display:block;font:500 11px var(--font-m);letter-spacing:.05em;text-transform:uppercase;color:var(--ink2)}
+.sum strong{font:700 26px/1.1 var(--font-d);font-variant-numeric:tabular-nums}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.btn{min-height:42px;padding:0 16px;border:1px solid var(--ink);border-radius:6px;background:var(--surface);font-weight:600;cursor:pointer}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.msg{min-height:1.4em;margin:6px 0;font-size:13px;color:var(--ink2)}
+.copybox{display:block;width:100%;min-height:160px;margin:6px 0 12px;padding:10px;background:var(--surface);border:1px solid var(--line);border-radius:6px;font:400 13px/1.5 var(--font-m)}
+.grp{margin-top:18px}
+.grp-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:8px 0;border-top:2px solid var(--ink)}
+.grp-h h2{margin:0;font:700 22px/1 var(--font-d);letter-spacing:.03em;text-transform:uppercase}
+.grp-h span{font:500 12px var(--font-m);color:var(--ink2);font-variant-numeric:tabular-nums}
+.brows{border:1px solid var(--line);background:var(--surface)}
+.brow{padding:12px;border-bottom:1px solid var(--line)}
+.brow:last-child{border-bottom:0}
+.brow.got .bname{text-decoration:line-through;color:var(--ink2)}
+.bname{font-weight:600}
+.bsec{font-size:12px;color:var(--ink2)}
+.bgrid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.2fr) minmax(0,1fr) auto;gap:10px;margin-top:8px;align-items:end}
+.got-l{display:flex;align-items:center;gap:8px;min-height:40px;font-size:14px;font-weight:500}
+.got-l input{width:20px;height:20px}
+@media (max-width:620px){.bgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.bgrid .f:first-child{grid-column:1/-1}}
+.empty{padding:22px 14px;border:1px dashed var(--ink2);color:var(--ink2);text-align:center}
+
+/* Ficha y dudas */
+.info h2{margin:26px 0 8px;padding-top:8px;border-top:2px solid var(--ink);font:700 24px/1 var(--font-d);letter-spacing:.03em;text-transform:uppercase}
+.info h2:first-child{margin-top:0}
+.specs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;border:1px solid var(--line);background:var(--surface)}
+.specs div{padding:10px 12px;border-bottom:1px solid var(--line)}
+.specs div:nth-child(odd){border-right:1px solid var(--line)}
+.specs dt{font:500 11px var(--font-m);letter-spacing:.05em;text-transform:uppercase;color:var(--ink2)}
+.specs dd{margin:2px 0 0;font-weight:500}
+@media (max-width:560px){.specs{grid-template-columns:minmax(0,1fr)}.specs div:nth-child(odd){border-right:0}}
+.q{margin:0;padding-left:20px;max-width:65ch}
+.q li{margin:0 0 10px}
+.note{max-width:65ch;color:var(--ink2);font-size:14px}
+@media (prefers-reduced-motion:no-preference){.b,.chip,.tab{transition:background .12s,border-color .12s}}
+</style>
+
+<header class="mast"><div class="wrap">
+  <p class="kicker">Hoja de revisión · motor carburado · manual del propietario</p>
+  <h1>Vento Tornado 250</h1>
+  <div class="mast-row">
+    <label class="km">Kilometraje <input id="km" type="text" inputmode="numeric" placeholder="≈ 40,000" autocomplete="off"> km</label>
+    <div class="save" id="saveState" data-k="warn">Conectando…</div>
+  </div>
+  <div class="prog" id="prog" role="img" aria-label="Avance de la revisión"><span class="p-ok"></span><span class="p-bad"></span><span class="p-na"></span></div>
+  <p class="prog-txt" id="progTxt"></p>
+</div></header>
+
+<nav class="tabs" aria-label="Secciones"><div class="wrap" role="tablist">
+  <button class="tab" role="tab" id="t-rev" data-tab="rev" aria-selected="true" type="button">Revisión</button>
+  <button class="tab" role="tab" id="t-buy" data-tab="buy" aria-selected="false" type="button">Compras<span class="n" id="buyN" hidden>0</span></button>
+  <button class="tab" role="tab" id="t-info" data-tab="info" aria-selected="false" type="button">Ficha y dudas</button>
+</div></nav>
+
+<main class="wrap">
+  <section id="tab-rev" role="tabpanel" aria-labelledby="t-rev">
+    <div class="filters" id="filters">
+      <button class="chip" type="button" data-f="all" aria-pressed="true">Todo</button>
+      <button class="chip" type="button" data-f="pending" aria-pressed="false">Sin revisar</button>
+      <button class="chip" type="button" data-f="bad" aria-pressed="false">No OK</button>
+      <button class="chip" type="button" data-f="ok" aria-pressed="false">OK</button>
+    </div>
+    <div id="sections"></div>
+  </section>
+
+  <section id="tab-buy" role="tabpanel" aria-labelledby="t-buy" hidden>
+    <div class="sum">
+      <div><small>Piezas</small><strong id="sumN">0</strong></div>
+      <div><small>Estimado</small><strong id="sumT">$0</strong></div>
+      <div><small>Sin precio</small><strong id="sumP">0</strong></div>
+    </div>
+    <div class="acts">
+      <button class="btn pri" type="button" id="btnCsv" hidden>Bajar para Excel (CSV)</button>
+      <button class="btn" type="button" id="btnCopy">Copiar lista</button>
+    </div>
+    <p class="msg" id="buyMsg" role="status"></p>
+    <textarea class="copybox" id="copyBox" readonly hidden aria-label="Lista de compras en texto"></textarea>
+    <div id="buyEmpty" class="empty">Todavía no hay piezas por comprar. Marca No OK en la pestaña Revisión y aparecerán aquí.</div>
+    <div id="buyGroups"></div>
+  </section>
+
+  <section id="tab-info" class="info" role="tabpanel" aria-labelledby="t-info" hidden>
+    <h2>Respaldo de tus datos</h2>
+    <p class="note">Tus datos viven solo en este iPhone. Guarda un respaldo de vez en cuando, o antes de cambiar de teléfono.</p>
+    <div class="acts">
+      <button class="btn pri" type="button" id="btnBackup">Guardar respaldo</button>
+      <button class="btn" type="button" id="btnRestore">Restaurar respaldo</button>
+      <input type="file" id="fileRestore" accept=".json,application/json" hidden>
+    </div>
+    <p class="msg" id="bkMsg" role="status"></p>
+    <h2>Ficha del manual</h2>
+    <dl class="specs">
+      <div><dt>Gasolina</dt><dd>Sin plomo, 90 octanos o más · p.22</dd></div>
+      <div><dt>Tanque</dt><dd>14.5 L, reserva 2.0 L · p.59</dd></div>
+      <div><dt>Aceite</dt><dd>10W-40 API SG · unos 900 ml al cambiar, 1,000 ml motor nuevo · p.24, 35</dd></div>
+      <div><dt>Cambio de aceite</dt><dd>A los 1,000 km y luego cada 3,000 km · p.26</dd></div>
+      <div><dt>Bujía</dt><dd>Separación 0.6–0.7 mm · p.31</dd></div>
+      <div><dt>Ralentí</dt><dd>1,300–1,500 rpm, motor caliente · p.36</dd></div>
+      <div><dt>Acelerador / clutch</dt><dd>Juego 0.5–1.0 mm / unos 4 mm · p.37</dd></div>
+      <div><dt>Cadena</dt><dd>428H, 116 pasos, holgura 10–20 mm · p.39–40</dd></div>
+      <div><dt>Líquido de frenos</dt><dd>Solo DOT 4, cambio cada 2 años · p.26, 43</dd></div>
+      <div><dt>Freno trasero</dt><dd>Pedal con 10–20 mm de juego libre · p.45</dd></div>
+      <div><dt>Presión de llantas</dt><dd>Una persona 175 / 200 kPa (del. / tras.), dos personas 200 / 225 kPa · p.47</dd></div>
+      <div><dt>Dibujo mínimo</dt><dd>1.6 mm delantera, 2 mm trasera · p.48</dd></div>
+      <div><dt>Focos</dt><dd>Faro 12 V 35 W, posición 12 V 6 W, luz trasera LED · p.50–51</dd></div>
+      <div><dt>Batería</dt><dd>12N7-4A, solo agua destilada · p.28</dd></div>
+    </dl>
+    <p class="note">Las páginas son las impresas en el manual. Los puntos marcados "fuera del manual" son revisiones generales que no trae el manual.</p>
+
+    <h2>Dudas para decidir juntos</h2>
+    <ul class="q">
+      <li><b>Chicote roto.</b> Confirmado: es el del velocímetro. Al cambiarlo, revisa y engrasa también el del tacómetro, que el manual pide lubricar.</li>
+      <li><b>Fuga de aceite.</b> Hay en el motor y en la barra. En el motor falta ubicar de dónde sale: limpia con desengrasante y revisa a los 2–3 días (cárter, tapas o culata).</li>
+      <li><b>Llanta trasera.</b> Es la que se cuartea. El manual da dos medidas (120/80-17 o 110/90-17): lee el costado de la tuya antes de comprar. Mira también la fecha DOT y la delantera.</li>
+      <li><b>Carburador.</b> La fuga en la unión puede meter aire falso y mover el ralentí. Conviene cambiar el manguito y su empaque en vez de solo apretar.</li>
+      <li><b>Con 40,000 km</b> suelen tocar: kit de arrastre completo, baleros de dirección, bujes del basculante, retenes de las dos barras, líquido y mangueras de freno. Los puntos de la lista cubren todo eso.</li>
+      <li><b>Qué comprar primero.</b> Mi sugerencia de orden: frenos (bomba, balatas) y llantas, luego retenes y fugas, luego luces y tablero, al final salpicaderas y asiento. Las prioridades que ya aparecen son sugerencia mía y se cambian en cada punto.</li>
+      <li><b>Direccional delantera izquierda.</b> Antes de comprar pieza, prueba otro foco, revisa el socket, el conector y la tierra.</li>
+      <li><b>Gomas del cubo.</b> Entiendo que son los tacos de goma entre la corona y la rueda. Si te refieres a otras gomas de la llanta trasera, dime cuáles.</li>
+      <li><b>Piezas.</b> Si alguna no coincide con el manual (por ejemplo la bujía, que en la copia no se lee bien), confirma con el VIN en el distribuidor.</li>
+    </ul>
+  </section>
+</main>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------- Datos: [id, punto, detalle del manual, opciones] ---------- */
+/* opciones: m = página del manual, g = fuera del manual, d = valores pre-cargados de tu lista */
+var SECTIONS=[
+{t:"Carrocería y plásticos",items:[
+ ["sal-del","Salpicadera delantera","Sin roturas y bien sujeta",{d:{s:"bad",note:"Rota",buy:"Salpicadera delantera",prio:"later"}}],
+ ["sal-tra","Salpicadera trasera","Sin roturas; soporte de placa firme",{d:{s:"bad",note:"Rota",buy:"Salpicadera trasera",prio:"later"}}],
+ ["asiento","Asiento","Tapizado sin rotura; se quita para llegar a la luz trasera",{m:52,d:{s:"bad",note:"Roto",buy:"Asiento o funda nueva",prio:"later"}}],
+ ["tanque","Tanque y tapón de gasolina","Sin golpes ni óxido; el tapón cierra con clic. Capacidad 14.5 L",{m:22}],
+ ["tapas","Cubiertas laterales","La derecha da acceso a batería, fusibles y herramientas",{m:14}],
+ ["quilla","Cubierta inferior del motor","",{g:1}],
+ ["calcos","Calcomanías y pintura","",{g:1}],
+ ["portaeq","Portaequipaje trasero","Soporta máximo 5 kg",{m:11}],
+ ["lavado","Lavado general","Sin agua a presión en el tanque ni en el escape",{m:23,d:{s:"bad",note:"Falta lavarla",buy:"",prio:"later"}}]
+]},
+{t:"Luces y sistema eléctrico",items:[
+ ["faro","Faro delantero: fijación","Sin juego al empujarlo con la mano",{d:{s:"bad",note:"Flojo",buy:"Tornillería y soportes del faro",prio:"soon"}}],
+ ["faro-foco","Foco del faro, luz alta y baja","12 V 35 W",{m:50}],
+ ["pos-del","Luz de posición delantera","12 V 6 W",{m:50}],
+ ["dir-del-izq","Direccional delantera izquierda","Prueba otro foco, el socket y la tierra antes de comprar pieza",{d:{s:"bad",note:"No enciende",buy:"Foco o direccional (diagnosticar primero)",prio:"soon"}}],
+ ["dir-del-der","Direccional delantera derecha","",{}],
+ ["dir-tra-izq","Direccional trasera izquierda","",{d:{s:"bad",note:"Rota",buy:"Direccional trasera izquierda",prio:"soon"}}],
+ ["dir-tra-der","Direccional trasera derecha","",{}],
+ ["luz-tra","Luz trasera y de freno (LED)","El manual pide no repararla por cuenta propia",{m:51}],
+ ["luz-fr-del","Luz de freno con la palanca","Enciende justo antes de frenar; se ajusta bajo la palanca",{m:46}],
+ ["luz-fr-tra","Luz de freno con el pedal","Se ajusta con la tuerca del interruptor trasero",{m:46}],
+ ["luz-placa","Luz de placa","",{g:1}],
+ ["claxon","Claxón","",{m:9}],
+ ["sw-izq","Interruptor izquierdo: luces y direccionales","",{m:9}],
+ ["sw-der","Interruptor derecho: paro, arranque y luces","",{m:10}],
+ ["llave","Switch de llave y bloqueo de dirección","Dos llaves; una de reserva",{m:7}],
+ ["bateria","Batería 12N7-4A","Nivel entre MIN y MAX, solo agua destilada; bornes limpios",{m:28}],
+ ["bat-vent","Tubo de ventilación de la batería","Sin dobleces ni tapones",{m:28}],
+ ["bat-carga","Carga con el motor encendido","Arranca sin dudar; el regulador carga (unos 13.5 a 14.5 V)",{g:1}],
+ ["fusible","Fusible y fusible de repuesto","Junto a la batería; nunca alambre ni aluminio",{m:53}],
+ ["cableado","Cableado y conectores","Sin cortes, cinta quemada ni sulfato",{g:1}],
+ ["marcha","Marcha eléctrica","Cada intento de 4 a 5 s como máximo; espera 8 s entre intentos",{m:10}]
+]},
+{t:"Tablero e instrumentos",items:[
+ ["velocimetro","Velocímetro: la aguja sube","Funciona con chicote; ya confirmaste que es el del velocímetro",{m:8,d:{s:"bad",note:"La aguja no sube; chicote roto",buy:"Chicote del velocímetro",prio:"soon"}}],
+ ["tacometro","Tacómetro: la aguja sube","",{m:8}],
+ ["odometro","Odómetro y cuenta kilómetros","",{m:8}],
+ ["gasolina-ind","Indicador de gasolina","",{m:8}],
+ ["testigos","Testigos: neutral, luz alta, direccionales y cambio","",{m:8}],
+ ["cristal","Carátula y cristal del tablero","",{g:1}]
+]},
+{t:"Motor, aceite y fugas",items:[
+ ["aceite-nivel","Nivel de aceite entre las marcas","Moto en caballete central, varilla sin enroscar. Aceite 10W-40",{m:34}],
+ ["aceite-cambio","Cambio de aceite al día","Cada 3,000 km; unos 900 ml al cambiar",{m:26}],
+ ["aceite-malla","Malla del filtro de aceite y anillo sellador","Lavar; cambiar el anillo cada vez que se lave",{m:35}],
+ ["tapon-dren","Tapón de drenaje sin goteo","",{m:34}],
+ ["fuga-motor","Fuga de aceite en el motor","Cárter, tapas o culata. Limpia y revisa de nuevo a los 2–3 días",{d:{s:"bad",note:"Rastro de aceite en el motor (también hay fuga en la barra)",buy:"Por diagnosticar (empaques o retenes)",prio:"soon"}}],
+ ["fuga-carb","Unión carburador–motor","Una fuga mete aire falso y hace inestable el ralentí",{d:{s:"bad",note:"Rastro de fuga",buy:"Manguito de admisión y empaque",prio:"soon"}}],
+ ["culata","Empaque de culata y tuercas del cilindro","Apriete correcto, sin aceite sudando",{m:26}],
+ ["valvulas","Holgura de válvulas","A 40,000 km conviene verificarla",{m:26}],
+ ["bujia","Bujía","Separación 0.6–0.7 mm. Marrón claro = bien; negra mojada o blanca = revisar",{m:31}],
+ ["filtro-aire","Filtro de aire","Lavar y aceitar cada 3,000 km; sin grietas",{m:29}],
+ ["filtro-gas","Filtro de gasolina bajo la llave","Limpiar o cambiar; sin suciedad ni fuga",{m:33}],
+ ["llave-gas","Llave de gasolina","ENCENDIDO, RESERVA y APAGADO sin goteo",{m:12}],
+ ["mang-gas","Mangueras de gasolina","Sin grietas; el manual pide cambiarlas cada 4 años",{m:26}],
+ ["carb","Carburador y ralentí","1,300–1,500 rpm con el motor caliente",{m:36}],
+ ["cebador","Cebador (ahogador) y su cable","Posiciones A, B y C; regresa a su lugar",{m:11}],
+ ["escape","Escape y silenciador","Sin óxido, perforaciones ni fugas de gases; bien fijo",{m:41}],
+ ["escape-junta","Brida y empaque del escape","Sin hollín en la unión con el cilindro",{g:1}],
+ ["humo","Humo anormal","Azul = quema aceite; negro = mezcla rica",{g:1}],
+ ["ruidos","Ruidos del motor","Golpeteo, cascabeleo o chillidos",{g:1}],
+ ["temp","Temperatura del motor","Aletas limpias; no se sobrecalienta en ralentí largo",{m:15}]
+]},
+{t:"Transmisión y cadena",items:[
+ ["cadena-est","Cadena en buen estado y engrasada","428H de 116 pasos. Lubricar cada 1,000 km",{m:40}],
+ ["cadena-hol","Holgura de la cadena","10–20 mm (otra página del manual dice 12–20 mm)",{m:39}],
+ ["cadena-esl","Eslabones sin óxido, pegados ni retorcidos","El seguro va con la abertura contra el giro",{m:40}],
+ ["pinon","Piñón delantero","Dientes sin ganchos ni desgaste",{m:38}],
+ ["corona","Corona trasera","38 dientes según el manual; sin ganchos y con tuercas firmes",{m:38}],
+ ["alinea","Alineación de la rueda trasera","Marcas iguales en ambos lados",{m:40}],
+ ["clutch-chicote","Chicote de clutch en buen estado y engrasado","Engrasar con aceite de motor cada 6,000 km o 6 meses",{m:27}],
+ ["clutch-juego","Juego de la palanca de clutch","Unos 4 mm antes de sentir resistencia",{m:37}],
+ ["clutch-func","El clutch desembraga y no patina","",{g:1}],
+ ["cambios","Cambios de 5 velocidades","Engranan sin saltos; neutral entre 1 y 2",{m:13}],
+ ["kick","Pedal de patada","Retorna y engrana",{m:14}],
+ ["caballetes","Caballete central y lateral","Resortes firmes; el lateral sube por completo",{m:11}]
+]},
+{t:"Controles y manubrio",items:[
+ ["acel-chicote","Chicote del acelerador en buen estado y engrasado","Juego 0.5–1.0 mm; regresa solo al soltar",{m:37}],
+ ["palanca-clutch","Palanca de clutch","Sin doblez; el tornillo de ajuste gira",{m:9}],
+ ["punos","Puños y manubrio","Firmes, sin juego",{g:1}],
+ ["espejos","Espejos","",{g:1}]
+]},
+{t:"Frenos",items:[
+ ["fr-bal-del","Balatas delanteras","Revisar el espesor del material",{m:44,d:{s:"bad",note:"Para cambiar",buy:"Pastillas de freno delanteras",prio:"soon"}}],
+ ["fr-disco","Disco delantero","Sin rayones hondos ni grasa; cambiar al pasar el límite de desgaste",{m:44}],
+ ["fr-liq-nivel","Nivel de líquido de frenos","Entre MIN y MAX; solo DOT 4",{m:43}],
+ ["fr-liq-edad","Líquido de frenos con menos de 2 años","Se humedece con el tiempo",{m:26}],
+ ["fr-bomba","Bomba delantera sin fugas","Revisa la unión de la manguera y la palanca",{m:42,d:{s:"bad",note:"Rastro de líquido de frenos",buy:"Kit de reparación o bomba nueva, líquido DOT 4 y purga",prio:"urgent"}}],
+ ["fr-manguera","Manguera de freno delantero","Sin grietas ni fugas; cambiar cada 4 años",{m:42}],
+ ["fr-caliper","Mordaza delantera","El pistón no fuga y los corredizos se mueven libres",{g:1}],
+ ["fr-palanca","Palanca de freno delantero","Recorrido y firmeza correctos",{m:42}],
+ ["fr-bal-tra","Balatas traseras (tambor)","El indicador de desgaste debe quedar en rango",{m:45,d:{s:"bad",note:"Cambiar, urge",buy:"Balatas traseras",prio:"urgent"}}],
+ ["fr-tambor","Tambor trasero","Sin rayones ni aceite",{m:45}],
+ ["fr-pedal","Pedal de freno trasero","10–20 mm de juego libre",{m:45}],
+ ["fr-varilla","Varilla o chicote y resorte del freno trasero","",{g:1}],
+ ["fr-ruido","Frenan parejo, sin ruidos ni vibración","",{g:1}]
+]},
+{t:"Suspensión y dirección",items:[
+ ["susp-der","Barra delantera derecha","Sin fugas de aceite por el tubo cromado",{d:{s:"bad",note:"Fuga de aceite; retén en mal estado",buy:"Kit de retenes, guardapolvos y aceite de horquilla",prio:"soon"}}],
+ ["susp-izq","Barra delantera izquierda","Si una ya fuga, cambia los retenes de las dos",{}],
+ ["susp-vast","Tubos cromados sin picaduras ni rayones","Un rayón corta el retén nuevo",{g:1}],
+ ["amort-tra","Amortiguadores traseros","Sin fuga ni juego. Los dos resortes en la misma posición (de fábrica, la 2 de 5)",{m:41}],
+ ["direccion","Dirección sin juego y que gira libre","Engrasar cada 2 años o 20,000 km",{m:27}],
+ ["bujes","Basculante y bujes traseros","Engrasar cada 2 años o 20,000 km",{m:27}],
+ ["tornillos","Pernos y tuercas de la carrocería","Con apriete correcto",{m:26}]
+]},
+{t:"Ruedas y llantas",items:[
+ ["ll-presion","Presión de aire","1 persona 175 / 200 kPa, 2 personas 200 / 225 kPa. Revisar 2 veces al mes",{m:47,d:{s:"bad",note:"Baja",buy:"Revisar si pierde aire (válvula o ponchadura)",prio:"soon"}}],
+ ["ll-del","Llanta delantera","Sin cortes; cambiar con 1.6 mm de dibujo",{m:48}],
+ ["ll-tra","Llanta trasera","Sin cortes; cambiar con 2 mm de dibujo",{m:48,d:{s:"bad",note:"Empieza a cuartearse",buy:"Llanta trasera (confirmar medida en el costado)",prio:"soon"}}],
+ ["ll-medida","Medida legible en el costado","El manual da dos medidas distintas; confirma la tuya",{m:48}],
+ ["ll-dot","Edad de las llantas (código DOT)","Con más de 5 años, cambiar aunque tengan dibujo",{g:1}],
+ ["gomas-cubo","Gomas del cubo trasero","Los tacos de goma entre la corona y la rueda; gastados dan golpeteo y juego",{g:1,d:{s:"bad",note:"Desgastadas",buy:"Juego de gomas del cubo trasero",prio:"soon"}}],
+ ["rines","Rines sin golpes ni grietas","",{g:1}],
+ ["baleros-rueda","Baleros de rueda delantera y trasera","Sin juego ni ruido",{g:1}],
+ ["valvulas-aire","Válvulas de aire y tapones","",{g:1}]
+]},
+{t:"Herramientas y varios",items:[
+ ["kit","Kit de herramientas","Bajo la cubierta derecha",{m:14}],
+ ["llave-rep","Llave de repuesto","",{m:7}]
+]}
+];
+
+var PRIOS=[["urgent","Urgente (seguridad)"],["soon","Pronto"],["later","Puede esperar"],["","Sin prioridad"]];
+var BLANK={s:"",note:"",buy:"",prio:"",cost:"",bought:false};
+var LS_KEY="vento-tornado-250-checklist-v1";
+
+var ITEMS=[],BYID={};
+SECTIONS.forEach(function(sec){
+  sec.objs=sec.items.map(function(r){
+    var o=r[3]||{};
+    var it={id:r[0],label:r[1],hint:r[2]||"",m:o.m||0,g:!!o.g,def:o.d||null,sec:sec};
+    ITEMS.push(it);BYID[it.id]=it;return it;
+  });
+});
+
+/* ---------- Estado ---------- */
+var state={},kmVal="",filter="all",usingDb=false,dbh=null;
+var timers={},pending={},chains={},kmTimer=null;
+var refs={},buyRefs={},binds=[],secRefs=[],buyGroups={};
+
+function $(id){return document.getElementById(id);}
+function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
+function eff(id){var it=BYID[id];return Object.assign({},BLANK,it.def||{},state[id]||{});}
+function num(v){var n=parseFloat(String(v==null?"":v).replace(/[^0-9.]/g,""));return isFinite(n)?n:0;}
+function money(n){try{return n.toLocaleString("es-MX",{style:"currency",currency:"MXN",maximumFractionDigits:0});}catch(e){return "$"+Math.round(n);}}
+function prioLabel(k){for(var i=0;i<PRIOS.length;i++){if(PRIOS[i][0]===k)return PRIOS[i][1];}return "Sin prioridad";}
+function stLabel(s){return s==="ok"?"OK":s==="bad"?"No OK":s==="na"?"N/A":"Sin revisar";}
+
+function setSave(text,k){var e=$("saveState");e.textContent=text;e.setAttribute("data-k",k||"");}
+
+/* ---------- Guardado ---------- */
+function lsSave(){try{localStorage.setItem(LS_KEY,JSON.stringify({items:state,km:kmVal}));}catch(e){}}
+function lsLoad(){try{var raw=localStorage.getItem(LS_KEY);if(!raw)return;var d=JSON.parse(raw);if(d&&d.items)state=d.items;if(d&&d.km!=null){kmVal=String(d.km);}}catch(e){}}
+
+function persist(id,delay){
+  pending[id]=true;
+  clearTimeout(timers[id]);
+  timers[id]=setTimeout(function(){
+    pending[id]=false;
+    if(!usingDb){lsSave();return;}
+    var body=Object.assign({},state[id]);
+    chains[id]=(chains[id]||Promise.resolve()).then(function(){
+      return dbh.collection("items").doc(id).set(body);
+    }).catch(function(){setSave("No se pudo guardar; intenta otra vez","err");});
+  },delay);
+}
+function persistKm(){
+  clearTimeout(kmTimer);
+  kmTimer=setTimeout(function(){
+    if(!usingDb){lsSave();return;}
+    dbh.doc("meta/moto").set({km:kmVal}).catch(function(){setSave("No se pudo guardar el kilometraje","err");});
+  },600);
+}
+function setField(id,patch,delay){
+  state[id]=Object.assign({},eff(id),patch);
+  refresh();
+  persist(id,delay);
+}
+
+function startLocal(){
+  usingDb=false;lsLoad();
+  $("km").value=kmVal;
+  setSave("Guardado solo en este navegador","warn");
+  refresh();
+}
+function startDb(db){
+  dbh=db;usingDb=true;
+  var t=setTimeout(function(){setSave("No se pudo confirmar el guardado; revisa tu conexión","warn");},10000);
+  db.collection("items").onSnapshot(function(snap){
+    if(!snap.metadata.fromCache){clearTimeout(t);setSave("Guardado automático","ok");}
+    snap.docs.forEach(function(d){if(BYID[d.id]&&!pending[d.id]){state[d.id]=d.data();}});
+    refresh();
+  },function(e){
+    clearTimeout(t);
+    usingDb=false;lsLoad();$("km").value=kmVal;
+    setSave("No se pudo leer el guardado; se usa este navegador","err");
+    refresh();
+  });
+  db.doc("meta/moto").onSnapshot(function(snap){
+    if(snap.exists&&document.activeElement!==$("km")){kmVal=String((snap.data()||{}).km||"");$("km").value=kmVal;}
+  },function(){});
+}
+
+/* ---------- Construcción de la interfaz ---------- */
+function bind(input,id,field,kind){
+  binds.push({el:input,id:id,field:field,kind:kind});
+  var isText=kind==="text";
+  input.addEventListener(isText?"input":"change",function(){
+    var v=kind==="check"?input.checked:input.value;
+    var p={};p[field]=v;
+    setField(id,p,isText?600:0);
+  });
+}
+function textField(label,id,field,ph,uid){
+  var w=el("label","f");w.appendChild(el("span",null,label));
+  var i=el("input");i.type="text";i.id=uid;i.placeholder=ph||"";i.autocomplete="off";
+  if(field==="cost")i.inputMode="decimal";
+  w.appendChild(i);bind(i,id,field,"text");return w;
+}
+function prioField(id,uid){
+  var w=el("label","f");w.appendChild(el("span",null,"Prioridad"));
+  var s=el("select");s.id=uid;
+  PRIOS.forEach(function(p){var o=el("option",null,p[1]);o.value=p[0];s.appendChild(o);});
+  w.appendChild(s);bind(s,id,"prio","select");return w;
+}
+
+function buildItem(o){
+  var li=el("li","it");li.dataset.id=o.id;
+  var main=el("div","it-main"),txt=el("div","it-txt");
+  var nm=el("div","it-name");nm.appendChild(document.createTextNode(o.label));
+  var tags=el("span","tags");
+  if(o.m)tags.appendChild(el("span","tag","man. p."+o.m));
+  else if(o.g)tags.appendChild(el("span","tag tag-g","fuera del manual"));
+  var pre=el("span","tag tag-pre","de tu lista");tags.appendChild(pre);
+  nm.appendChild(tags);txt.appendChild(nm);
+  if(o.hint)txt.appendChild(el("div","it-hint",o.hint));
+  var ck=el("div","ck");ck.setAttribute("role","group");ck.setAttribute("aria-label","Estado: "+o.label);
+  var btns={};
+  [["ok","OK"],["bad","No OK"],["na","N/A"]].forEach(function(p){
+    var b=el("button","b "+p[0],p[1]);b.type="button";b.dataset.s=p[0];b.dataset.id=o.id;
+    b.setAttribute("aria-pressed","false");ck.appendChild(b);btns[p[0]]=b;
+  });
+  main.appendChild(txt);main.appendChild(ck);li.appendChild(main);
+  var det=el("div","it-det");det.hidden=true;
+  det.appendChild(textField("Qué tiene",o.id,"note","rota, no enciende, fuga…","n-"+o.id));
+  det.appendChild(textField("Pieza a comprar",o.id,"buy","ej. kit de retenes","b-"+o.id));
+  det.appendChild(prioField(o.id,"p-"+o.id));
+  det.appendChild(textField("Precio estimado ($)",o.id,"cost","0","c-"+o.id));
+  li.appendChild(det);
+  refs[o.id]={li:li,btns:btns,det:det,pre:pre};
+  return li;
+}
+
+function buildBuyRow(o){
+  var row=el("div","brow");row.hidden=true;
+  row.appendChild(el("div","bname",o.label));
+  row.appendChild(el("div","bsec",o.sec.t));
+  var g=el("div","bgrid");
+  g.appendChild(textField("Pieza a comprar",o.id,"buy","ej. balatas traseras","bb-"+o.id));
+  g.appendChild(prioField(o.id,"bp-"+o.id));
+  g.appendChild(textField("Precio ($)",o.id,"cost","0","bc-"+o.id));
+  var gl=el("label","got-l");var cb=el("input");cb.type="checkbox";cb.id="bg-"+o.id;
+  gl.appendChild(cb);gl.appendChild(document.createTextNode("Comprado"));
+  g.appendChild(gl);bind(cb,o.id,"bought","check");
+  row.appendChild(g);
+  buyRefs[o.id]={row:row,name:row.firstChild};
+  return row;
+}
+
+function buildAll(){
+  var host=$("sections");
+  SECTIONS.forEach(function(sec){
+    var d=el("details","sec");d.open=true;
+    var sm=el("summary","sec-h");var t=el("span","sec-t",sec.t);var c=el("span","sec-c");
+    sm.appendChild(t);sm.appendChild(c);d.appendChild(sm);
+    var ul=el("ul","its");
+    sec.objs.forEach(function(o){ul.appendChild(buildItem(o));});
+    d.appendChild(ul);host.appendChild(d);
+    secRefs.push({sec:sec,d:d,c:c});
+  });
+  var bg=$("buyGroups");
+  PRIOS.forEach(function(p){
+    var w=el("div","grp");w.hidden=true;
+    var h=el("div","grp-h");h.appendChild(el("h2",null,p[1]));var cnt=el("span");h.appendChild(cnt);
+    var rows=el("div","brows");
+    w.appendChild(h);w.appendChild(rows);bg.appendChild(w);
+    buyGroups[p[0]]={w:w,rows:rows,cnt:cnt};
+  });
+  ITEMS.forEach(function(o){buyGroups[""].rows.appendChild(buildBuyRow(o));});
+}
+
+/* ---------- Pintado ---------- */
+function refresh(){
+  var tot={ok:0,bad:0,na:0,pending:0};
+  secRefs.forEach(function(sr){
+    var c={ok:0,bad:0,na:0,pending:0},vis=0;
+    sr.sec.objs.forEach(function(o){
+      var e=eff(o.id),r=refs[o.id],s=e.s;
+      c[s||"pending"]++;tot[s||"pending"]++;
+      r.li.className="it"+(s?" st-"+s:"");
+      ["ok","bad","na"].forEach(function(k){r.btns[k].setAttribute("aria-pressed",s===k?"true":"false");});
+      r.det.hidden=s!=="bad";
+      r.pre.hidden=!(o.def&&!state[o.id]);
+      var show=filter==="all"||(filter==="pending"&&!s)||(filter==="bad"&&s==="bad")||(filter==="ok"&&s==="ok");
+      r.li.hidden=!show;if(show)vis++;
+    });
+    sr.c.textContent="";
+    sr.c.appendChild(document.createTextNode((c.ok+c.bad+c.na)+"/"+sr.sec.objs.length+" revisados"));
+    if(c.bad){sr.c.appendChild(document.createTextNode(" · "));var b=el("b",null,c.bad+" No OK");sr.c.appendChild(b);}
+    sr.d.hidden=vis===0;
+  });
+
+  binds.forEach(function(b){
+    if(document.activeElement===b.el)return;
+    var v=eff(b.id)[b.field];
+    if(b.kind==="check"){b.el.checked=!!v;}
+    else{var sv=v==null?"":String(v);if(b.el.value!==sv)b.el.value=sv;}
+  });
+
+  var n=ITEMS.length,done=tot.ok+tot.bad+tot.na;
+  var bar=$("prog").children;
+  bar[0].style.width=(tot.ok/n*100)+"%";bar[1].style.width=(tot.bad/n*100)+"%";bar[2].style.width=(tot.na/n*100)+"%";
+  $("progTxt").textContent=done+" de "+n+" revisados · "+tot.ok+" OK · "+tot.bad+" No OK · "+tot.pending+" sin revisar";
+
+  /* Compras */
+  var counts={urgent:0,soon:0,later:0,"":0},subs={urgent:0,soon:0,later:0,"":0};
+  var total=0,qty=0,noPrice=0;
+  ITEMS.forEach(function(o){
+    var e=eff(o.id),br=buyRefs[o.id];
+    if(e.s!=="bad"){br.row.hidden=true;return;}
+    br.row.hidden=false;
+    var g=counts.hasOwnProperty(e.prio)?e.prio:"";
+    var tgt=buyGroups[g].rows;
+    if(br.row.parentNode!==tgt)tgt.appendChild(br.row);
+    br.row.className="brow"+(e.bought?" got":"");
+    counts[g]++;
+    if(!e.bought){
+      qty++;
+      var cst=num(e.cost);
+      if(String(e.cost).trim()==="")noPrice++;
+      total+=cst;subs[g]+=cst;
+    }
+  });
+  PRIOS.forEach(function(p){
+    var gr=buyGroups[p[0]];
+    gr.w.hidden=counts[p[0]]===0;
+    gr.cnt.textContent=counts[p[0]]+" · "+money(subs[p[0]]);
+  });
+  var badN=tot.bad;
+  $("sumN").textContent=qty;$("sumT").textContent=money(total);$("sumP").textContent=noPrice;
+  $("buyEmpty").hidden=badN>0;
+  var bn=$("buyN");bn.hidden=badN===0;bn.textContent=badN;
+}
+
+/* ---------- Exportar ---------- */
+function csvEsc(v){v=String(v==null?"":v);return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
+function buildCsv(){
+  var rows=[["Sección","Punto","Estado","Qué tiene","Pieza a comprar","Prioridad","Precio estimado","Comprado"]];
+  ITEMS.forEach(function(o){
+    var e=eff(o.id);
+    rows.push([o.sec.t,o.label,stLabel(e.s),e.note,e.buy,e.s==="bad"?prioLabel(e.prio):"",e.cost,e.s==="bad"?(e.bought?"Sí":"No"):""]);
+  });
+  return rows.map(function(r){return r.map(csvEsc).join(",");}).join("\r\n");
+}
+function buildText(){
+  var out=["Vento Tornado 250"+(kmVal?" · "+kmVal+" km":"")+" · lista de compras",""];
+  PRIOS.forEach(function(p){
+    var lines=[];
+    ITEMS.forEach(function(o){
+      var e=eff(o.id);
+      if(e.s!=="bad"||e.bought)return;
+      var g=PRIOS.some(function(q){return q[0]===e.prio;})?e.prio:"";
+      if(g!==p[0])return;
+      var l="- "+(e.buy||o.label)+" ("+o.label+(e.note?": "+e.note:"")+")";
+      if(String(e.cost).trim()!=="")l+=" — "+money(num(e.cost));
+      lines.push(l);
+    });
+    if(lines.length){out.push(p[1].toUpperCase());out=out.concat(lines);out.push("");}
+  });
+  return out.join("\n");
+}
+function buyMsg(t){$("buyMsg").textContent=t;}
+
+/* ---------- Eventos ---------- */
+function wire(){
+  $("sections").addEventListener("click",function(ev){
+    var b=ev.target.closest&&ev.target.closest("button.b");
+    if(!b)return;
+    var id=b.dataset.id,s=b.dataset.s,cur=eff(id).s;
+    setField(id,{s:cur===s?"":s},0);
+  });
+  $("filters").addEventListener("click",function(ev){
+    var c=ev.target.closest&&ev.target.closest(".chip");if(!c)return;
+    filter=c.dataset.f;
+    Array.prototype.forEach.call($("filters").children,function(x){x.setAttribute("aria-pressed",x===c?"true":"false");});
+    refresh();
+  });
+  Array.prototype.forEach.call(document.querySelectorAll(".tab"),function(t){
+    t.addEventListener("click",function(){
+      ["rev","buy","info"].forEach(function(k){
+        $("tab-"+k).hidden=k!==t.dataset.tab;
+        $("t-"+k).setAttribute("aria-selected",k===t.dataset.tab?"true":"false");
+      });
+      window.scrollTo(0,0);
+    });
+  });
+  $("km").addEventListener("input",function(){kmVal=$("km").value;persistKm();});
+  $("btnCopy").addEventListener("click",function(){
+    var text=buildText(),box=$("copyBox");
+    function fallback(){box.hidden=false;box.value=text;box.focus();box.select();buyMsg("Selecciona y copia el texto de abajo.");}
+    try{
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(function(){box.hidden=true;buyMsg("Lista copiada.");},fallback);
+      }else{fallback();}
+    }catch(e){fallback();}
+  });
+  $("btnCsv").addEventListener("click",function(){
+    var cl=window.claude;
+    if(!cl||!cl.use){
+      try{
+        var a=document.createElement("a");
+        a.href=URL.createObjectURL(new Blob(["\uFEFF"+buildCsv()],{type:"text/csv;charset=utf-8"}));
+        a.download="checklist-vento-tornado-250.csv";document.body.appendChild(a);a.click();a.remove();
+        buyMsg("Archivo bajado. Ábrelo con Excel.");
+      }catch(e){buyMsg("No se pudo bajar el archivo. Usa Copiar lista.");}
+      return;
+    }
+    cl.use("downloads").then(function(dl){
+      if(!dl){buyMsg("Aquí no se puede bajar el archivo. Usa Copiar lista.");return;}
+      return dl.save({filename:"checklist-vento-tornado-250.csv",data:"﻿"+buildCsv()}).then(function(){buyMsg("Archivo guardado. Ábrelo con Excel.");},function(e){
+        buyMsg(e&&e.code==="declined"?"No se guardó el archivo.":"No se pudo bajar el archivo. Usa Copiar lista.");
+      });
+    });
+  });
+}
+
+/* ---------- Respaldo ---------- */
+function bk(t){$("bkMsg").textContent=t;}
+$("btnBackup").addEventListener("click",function(){
+  var json=JSON.stringify({app:"vento-tornado-250",v:1,km:kmVal,items:state},null,1);
+  var name="respaldo-tornado-250.json";
+  try{
+    var f=new File([json],name,{type:"application/json"});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){
+      navigator.share({files:[f],title:name}).then(function(){bk("Respaldo listo.");},function(){bk("No se guardó el respaldo.");});
+      return;
+    }
+  }catch(e){}
+  try{
+    var a=document.createElement("a");
+    a.href=URL.createObjectURL(new Blob([json],{type:"application/json"}));
+    a.download=name;document.body.appendChild(a);a.click();a.remove();
+    bk("Respaldo bajado.");
+  }catch(e){bk("No se pudo guardar el respaldo.");}
+});
+$("btnRestore").addEventListener("click",function(){$("fileRestore").click();});
+$("fileRestore").addEventListener("change",function(){
+  var f=this.files&&this.files[0];if(!f)return;
+  var r=new FileReader();
+  r.onload=function(){
+    try{
+      var d=JSON.parse(r.result);
+      if(!d||d.app!=="vento-tornado-250"||typeof d.items!=="object")throw new Error("x");
+      state=d.items;kmVal=d.km==null?"":String(d.km);$("km").value=kmVal;lsSave();refresh();
+      bk("Respaldo restaurado.");
+    }catch(e){bk("Ese archivo no es un respaldo de esta app.");}
+  };
+  r.readAsText(f);this.value="";
+});
+
+/* ---------- Arranque ---------- */
+buildAll();wire();refresh();
+var cl=window.claude;
+if(cl&&typeof cl.use==="function"){
+  cl.use("downloads").then(function(d){if(d)$("btnCsv").hidden=false;},function(){});
+  cl.use("db").then(function(db){if(db)startDb(db);else startLocal();},function(){startLocal();});
+}else{$("btnCsv").hidden=false;startLocal();}
+if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}
+})();
+</script>
+
+</body></html>
